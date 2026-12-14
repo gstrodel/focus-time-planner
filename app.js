@@ -93,10 +93,13 @@
         segment.title=`${time(part.start)} – ${time(part.end)}: ${({off:"PTO / Out of office",meeting:"Meeting or unavailable",booked:"Booked focus",proposed:"Proposed focus",free:"Available"})[part.visual]}`;
         strip.append(segment);
       }
+      const hasSecuredFocus=P.hasContinuousFocus({...plan,sessions:sessions.filter(s=>s.status==="approved"||s.status==="existing")},date);
+      const hasPendingFocus=!hasSecuredFocus&&P.hasContinuousFocus(plan,date)&&sessions.some(s=>s.status==="proposed");
       const note=document.createElement("div");note.className="day-note";
-      note.textContent=pct===null?"No focus planning needed":sessions.some(s=>s.status==="conflicted")?"Review focus conflict":P.hasContinuousFocus(plan,date)?"✅ Focus Time Secured":minutes?"Focus planned; 2h block needed":"No focus planned";
+      note.textContent=pct===null?"No focus planning needed":sessions.some(s=>s.status==="conflicted")?"Review focus conflict":hasSecuredFocus?"✅ Focus Time Secured":hasPendingFocus?"Focus Time Pending Approval":minutes?"Focus planned; 2h block needed":"No focus planned";
       if(note.textContent==="No focus planned")note.className+=" no-focus";
       if(note.textContent==="✅ Focus Time Secured")note.className+=" focus-secured";
+      if(note.textContent==="Focus Time Pending Approval")note.className+=" focus-pending";
       btn.append(name,badge);
       if(pct!==null){const caption=document.createElement("div");caption.className="meeting-caption";caption.textContent="in meetings";btn.append(caption);}
       btn.append(strip,note);
